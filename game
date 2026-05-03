@@ -1,0 +1,2745 @@
+<div class="cfr-dispatch-stage">
+  <div class="dispatch-card">
+
+    <div class="dispatch-header">
+      <div>
+        <div class="dispatch-kicker">Interactive dispatch simulation</div>
+        <h2>999 call received</h2>
+      </div>
+      <div class="live-indicator">
+        <span></span>
+        Live
+      </div>
+    </div>
+
+    <div id="callPanel" class="call-panel">
+      <div class="call-category" id="callCategory">Loading...</div>
+
+      <p class="call-presentation" id="callPresentation">
+        Generating call...
+      </p>
+
+      <div class="call-details">
+        <div>
+          <small>Location</small>
+          <strong id="callLocation">—</strong>
+        </div>
+
+        <div>
+          <small>Your ETA</small>
+          <strong id="yourEta">—</strong>
+        </div>
+
+        <div>
+          <small>Ambulance ETA</small>
+          <strong id="eeastEta">—</strong>
+        </div>
+      </div>
+    </div>
+
+    <p id="dispatchMessage" class="dispatch-message">
+      A nearby student Community First Responder is available. Would you accept this response?
+    </p>
+
+    <div id="decisionButtons" class="dispatch-buttons">
+      <button id="acceptResponse" class="accept-btn">Accept response</button>
+      <button id="declineResponse" class="decline-btn">Decline</button>
+    </div>
+
+    <div id="donationPanel" class="donation-panel hidden">
+      <h3>Calls continue across the city.</h3>
+      <p>
+        Our volunteers respond in their own time, using a dedicated response vehicle and emergency equipment funded through donations.
+      </p>
+      <p>
+        Help us keep responders available for the next patient.
+      </p>
+
+      <div class="donation-buttons">
+        <a href="#fundraising" class="donate-btn">Donate</a>
+        <button id="restartDispatch" class="restart-btn">Restart simulation</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+.cfr-dispatch-stage {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  font-family: 'DM Sans', Inter, Arial, sans-serif;
+  color: #f7f2ea;
+}
+
+.dispatch-card {
+  background:
+    radial-gradient(circle at 88% 8%, rgba(255, 215, 0, 0.13), transparent 30%),
+    radial-gradient(circle at 10% 85%, rgba(255,255,255,0.05), transparent 25%),
+    rgba(4, 22, 45, 0.97);
+  border: 1px solid rgba(255, 215, 0, 0.24);
+  border-radius: 24px;
+  padding: 1.5rem;
+  box-shadow: 0 18px 55px rgba(0,0,0,0.32);
+  overflow: hidden;
+}
+
+.dispatch-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.dispatch-kicker {
+  color: #ffd700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-bottom: 0.45rem;
+}
+
+.dispatch-card h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  line-height: 1.05;
+}
+
+.live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgba(247,242,234,0.84);
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.42rem 0.68rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  white-space: nowrap;
+}
+
+.live-indicator span {
+  width: 9px;
+  height: 9px;
+  background: #ff4d4d;
+  border-radius: 50%;
+  box-shadow: 0 0 0 rgba(255,77,77,0.7);
+  animation: dispatchPulse 1.4s infinite;
+}
+
+@keyframes dispatchPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255,77,77,0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(255,77,77,0); }
+  100% { box-shadow: 0 0 0 0 rgba(255,77,77,0); }
+}
+
+.call-panel {
+  margin-top: 1.25rem;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.065);
+  border: 1px solid rgba(255,255,255,0.13);
+  padding: 1.1rem;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.call-panel.loading {
+  opacity: 0.45;
+  transform: scale(0.99);
+}
+
+.call-category {
+  display: inline-block;
+  color: #04162d;
+  background: #ffd700;
+  border-radius: 999px;
+  padding: 0.36rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 900;
+  margin-bottom: 0.85rem;
+}
+
+.call-presentation {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(1rem, 2.5vw, 1.18rem);
+  line-height: 1.48;
+  font-weight: 600;
+}
+
+.call-details {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.call-details div {
+  background: rgba(2,14,30,0.72);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 15px;
+  padding: 0.8rem;
+}
+
+.call-details small {
+  display: block;
+  color: rgba(247,242,234,0.62);
+  font-size: 0.76rem;
+  margin-bottom: 0.25rem;
+}
+
+.call-details strong {
+  display: block;
+  color: #ffd700;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+.dispatch-message {
+  margin: 1rem 0 0;
+  color: rgba(247,242,234,0.83);
+  line-height: 1.45;
+}
+
+.dispatch-buttons,
+.donation-buttons {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.dispatch-buttons button,
+.donation-buttons button,
+.donation-buttons a {
+  font-family: inherit;
+  border-radius: 999px;
+  padding: 0.85rem 1.15rem;
+  font-weight: 900;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.accept-btn,
+.donate-btn {
+  background: #ffd700;
+  color: #04162d;
+  border: none;
+}
+
+.decline-btn,
+.restart-btn {
+  background: transparent;
+  color: rgba(247,242,234,0.86);
+  border: 1px solid rgba(255,255,255,0.22);
+}
+
+.decline-btn:hover,
+.restart-btn:hover {
+  color: #ffd700;
+  border-color: rgba(255,215,0,0.48);
+}
+
+.donation-panel {
+  margin-top: 1.1rem;
+  padding: 1rem;
+  border-radius: 18px;
+  background: rgba(255,215,0,0.09);
+  border: 1px solid rgba(255,215,0,0.24);
+}
+
+.donation-panel h3 {
+  margin: 0 0 0.5rem;
+  color: #ffd700;
+}
+
+.donation-panel p {
+  margin: 0.45rem 0;
+  color: rgba(247,242,234,0.84);
+  line-height: 1.45;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .dispatch-card {
+    padding: 1.1rem;
+  }
+
+  .dispatch-header {
+    flex-direction: column;
+  }
+
+  .call-details {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<script>
+(function () {
+  const locations = [
+    "City centre",
+    "Mill Road",
+    "Chesterton",
+    "Haverhill",
+    "Newnham",
+    "Trumpington",
+    "Sawston",
+    "Riverside",
+    "Castle Hill",
+    "Romsey",
+    "Arbury",
+    "Barnwell",
+    "Bloomfield",
+    "West Cambridge",
+    "Jesus Green",
+    "Parker’s Piece",
+    "Cambridge Station",
+    "Histon Road",
+    "Grantchester",
+    "Girton",
+    "Cambridge North",
+    "Market Square",
+    "King’s Parade",
+    "Addenbrooke’s",
+    "Queen Edith’s",
+    "Coleridge",
+    "Fen Ditton",
+    "Abbey",
+    "Magdalene Street",
+    "Midsummer Common",
+    "Stourbridge Common",
+    "Coldham’s Lane",
+    "Perne Road",
+    "Milton",
+    "Orchard Park",
+    "Chesterton Road",
+    "Huntingdon Road",
+    "Hills Road",
+    "Cherry Hinton"
+  ];
+
+  const categories = [
+    {
+      category: "Cardiac arrest",
+      frequency: 3,
+      maxAmbulanceEta: 10,
+      presentations: [
+        "58-year-old male found collapsed at home, unresponsive and not breathing normally. His partner has just started CPR and is calling for urgent help.",
+        "72-year-old female suddenly collapsed in a busy street, not moving or breathing. People nearby are trying to help but unsure what to do.",
+        "64-year-old male collapsed while walking, making abnormal gasping noises. A bystander is on the phone for help and has been told to start CPR.",
+        "49-year-old male found unresponsive in bed, not waking and not breathing. Family are present and very distressed.",
+        "61-year-old female found unresponsive at home, abnormal breathing reported. Family on scene have started CPR.",
+        "59-year-old male collapsed in a public area, no signs of life. Bystanders gathering and calling for help.",
+        "32-year-old female suddenly collapsed in the gym, no signs of life. Others nearby have stopped activity and are trying to assist."
+      ]
+    },
+    {
+      category: "Respiratory distress",
+      frequency: 2,
+      maxAmbulanceEta: 20,
+      presentations: [
+        "67-year-old male struggling to breathe and unable to speak. He looks blue around the lips and is getting worse.",
+        "58-year-old female extremely breathless, sitting upright and unable to complete sentences. Family say this came on suddenly.",
+        "75-year-old male very short of breath, looks exhausted and unable to move from his chair. A relative is with him and concerned.",
+        "42-year-old female severe breathing difficulty, visibly panicked and deteriorating. She cannot catch her breath."
+      ]
+    },
+    {
+      category: "Shortness of breath",
+      frequency: 2,
+      maxAmbulanceEta: 20,
+      presentations: [
+        "68-year-old male struggling to breathe at rest, unable to speak full sentences. His condition is worsening.",
+        "52-year-old male breathless and anxious, symptoms getting worse despite resting.",
+        "74-year-old female increasing breathlessness over the day, now struggling to move around the house.",
+        "36-year-old female suddenly short of breath and distressed, unable to continue what she was doing."
+      ]
+    },
+    {
+      category: "Asthma attack",
+      frequency: 2,
+      maxAmbulanceEta: 20,
+      presentations: [
+        "21-year-old female severe asthma attack during a University lecture, minimal relief from inhaler. She is struggling to speak and looks distressed.",
+        "30-year-old male wheezing and struggling to breathe, unable to settle despite using inhaler.",
+        "18-year-old female unable to speak due to asthma exacerbation. Friends are present and very concerned.",
+        "25-year-old male worsening asthma symptoms despite treatment, breathing becoming more difficult."
+      ]
+    },
+    {
+      category: "COPD exacerbation",
+      frequency: 1,
+      maxAmbulanceEta: 30,
+      presentations: [
+        "72-year-old male with COPD, worsening breathlessness and cough. Family say he is much worse than usual.",
+        "68-year-old female with chronic lung disease, now acutely worse. Family say she is much more breathless than usual and struggling to cope.",
+        "65-year-old ex-smoker male breathless at rest, productive cough. He is unable to walk across the room without stopping.",
+        "70-year-old female struggling to breathe, known COPD. A relative is with her and says she is getting worse."
+      ]
+    },
+    {
+      category: "Breathing difficulty",
+      frequency: 2,
+      maxAmbulanceEta: 20,
+      presentations: [
+        "65-year-old male with loud airway sounds and difficulty breathing. Others nearby are concerned by how he sounds.",
+        "58-year-old female with stridor and anxiety, struggling to breathe. She feels her breathing is getting tighter.",
+        "70-year-old male noisy breathing, worsening rapidly. Family report this came on suddenly and are very concerned."
+      ]
+    },
+    {
+      category: "Sudden breathlessness",
+      frequency: 2,
+      maxAmbulanceEta: 20,
+      presentations: [
+        "56-year-old male sudden onset breathlessness at rest, unable to continue what he was doing.",
+        "38-year-old female abrupt breathlessness, visibly distressed and unable to settle. A colleague is with her."
+      ]
+    },
+    {
+      category: "Stroke",
+      frequency: 2,
+      maxAmbulanceEta: 20,
+      presentations: [
+        "74-year-old female with sudden facial droop and slurred speech. Family say this started minutes ago and are very concerned.",
+        "68-year-old male suddenly unable to lift one arm, speech unclear. Wife says this came on suddenly.",
+        "80-year-old male suddenly confused and not recognising family, unable to communicate clearly. Wife alarmed by the sudden change."
+      ]
+    },
+    {
+      category: "Major haemorrhage",
+      frequency: 3,
+      maxAmbulanceEta: 10,
+      presentations: [
+        "25-year-old male with severe bleeding from leg injury. Blood pooling on the floor, bystanders trying to help.",
+        "60-year-old female heavy bleeding after fall, unable to control it. Family applying pressure but it continues.",
+        "42-year-old male with deep wound, bleeding continuously despite attempts to stop it. Others are assisting.",
+        "28-year-old female significant blood loss, becoming pale and weak."
+      ]
+    },
+    {
+      category: "Severe bleeding",
+      frequency: 3,
+      maxAmbulanceEta: 10,
+      presentations: [
+        "55-year-old male bleeding heavily from arm laceration. Blood soaking through clothing despite pressure.",
+        "70-year-old female persistent bleeding not stopping, family attempting to control it without success.",
+        "48-year-old male large amount of visible blood loss, becoming pale and unsteady.",
+        "33-year-old female bleeding requiring urgent control, unable to stop it herself."
+      ]
+    },
+    {
+      category: "Chest pain",
+      frequency: 2,
+      maxAmbulanceEta: 20,
+      presentations: [
+        "62-year-old male with central chest pain, pale and sweaty, radiating to left arm. He looks very unwell and is clutching his chest.",
+        "55-year-old female with tight chest discomfort and shortness of breath. Says it feels “different” to before and is getting worse.",
+        "70-year-old male with crushing chest pain and nausea, unable to get comfortable. Family say he looks much worse than usual.",
+        "48-year-old female with worsening chest pain while shopping, forced to stop and sit down."
+      ]
+    },
+    {
+      category: "Seizure",
+      frequency: 3,
+      maxAmbulanceEta: 30,
+      presentations: [
+        "27-year-old male actively seizing on the floor. Bystanders present and unsure what to do.",
+        "35-year-old female just had a seizure, now confused and not responding normally. Family concerned as she is not recovering.",
+        "19-year-old male seizure lasting over 2 minutes. Friends increasingly concerned as he is now unresponsive.",
+        "44-year-old female having repeated seizures at work, not recovering in between. Others are calling for urgent help.",
+        "35-year-old female post-seizure, confused and drowsy, not returning to normal."
+      ]
+    },
+    {
+      category: "Unresponsive",
+      frequency: 3,
+      maxAmbulanceEta: 30,
+      presentations: [
+        "66-year-old male not responding to voice or touch. Breathing but not waking, family unable to rouse him.",
+        "50-year-old female found unresponsive at home by family, not waking despite attempts.",
+        "72-year-old male very difficult to rouse, not responding normally. Family say this is a sudden change.",
+        "40-year-old male unconscious, unknown cause. Bystanders present and concerned.",
+        "66-year-old male not responding to voice or pain, family unable to wake him.",
+        "50-year-old female found unresponsive at home, not waking. Family present."
+      ]
+    },
+    {
+      category: "Reduced consciousness",
+      frequency: 3,
+      maxAmbulanceEta: 30,
+      presentations: [
+        "63-year-old female drowsy and difficult to wake, not responding normally. Family increasingly worried.",
+        "48-year-old male reduced level of consciousness, barely opening eyes and not engaging.",
+        "70-year-old female confused and barely responsive, not recognising those around her. Family alarmed.",
+        "55-year-old male fluctuating consciousness, drifting in and out and unable to stay awake."
+      ]
+    },
+    {
+      category: "Possible sepsis",
+      frequency: 2,
+      maxAmbulanceEta: 20,
+      presentations: [
+        "72-year-old female feverish, confused, and very unwell. Family say she has deteriorated quickly over hours.",
+        "68-year-old male with known chest infection, now drowsy and worsening. Family say he is much worse than earlier.",
+        "60-year-old female high temperature and reduced alertness, looking very unwell and not responding normally.",
+        "75-year-old male with suspected infection, now weak and barely responsive. Family unable to get him up."
+      ]
+    },
+    {
+      category: "Collapse",
+      frequency: 2,
+      maxAmbulanceEta: 20,
+      presentations: [
+        "68-year-old male collapsed at home, now drowsy and confused. His wife is with him and very concerned.",
+        "52-year-old female collapsed in a shop, briefly unconscious. Staff and customers are assisting her.",
+        "75-year-old male found on the floor, unsure how long he has been there. A neighbour has just come in to check on him.",
+        "40-year-old female sudden collapse, now weak and unsteady. A friend is supporting her and unsure what to do."
+      ]
+    },
+    {
+      category: "Fall / unable to get up",
+      frequency: 1,
+      maxAmbulanceEta: 30,
+      presentations: [
+        "82-year-old female found on the floor at home, unable to get up. She has been there for some time and appears weak.",
+        "76-year-old male found on the ground by a neighbour, unable to stand. Appears weak and confused.",
+        "69-year-old female slipped and now cannot get up, calling for help. No obvious injury but very distressed.",
+        "83-year-old male on the floor, says he feels too weak to stand. Lives alone and unable to get help.",
+        "71-year-old female found lying on the floor, unsure how long she has been there. Appears unwell and weak."
+      ]
+    },
+    {
+      category: "Diabetic emergency",
+      frequency: 2,
+      maxAmbulanceEta: 20,
+      presentations: [
+        "62-year-old male diabetic, confused and sweating. His partner says he is not responding normally.",
+        "45-year-old female with low blood sugar, disoriented and shaky. A colleague is helping her sit down.",
+        "70-year-old male reduced consciousness, known diabetic. Family say he has become increasingly drowsy.",
+        "28-year-old female feeling faint and confused, symptoms worsening. A friend is concerned she may pass out.",
+        "56-year-old male diabetic found slumped on the sofa, sweating heavily and not responding properly. His wife is trying to wake him but he is not making sense.",
+        "19-year-old female diabetic found in her room, drowsy and difficult to wake. Her friend says she has become progressively less responsive.",
+        "68-year-old male diabetic sitting at the kitchen table, confused and unable to hold a conversation. His daughter says this came on suddenly.",
+        "34-year-old female diabetic feeling faint and shaky, now unable to stand. A colleague is supporting her as she starts to lose awareness."
+      ]
+    },
+    {
+      category: "Dizziness",
+      frequency: 1,
+      maxAmbulanceEta: 30,
+      presentations: [
+        "67-year-old male suddenly dizzy and unsteady, unable to walk properly. His wife is holding him up as he struggles to stay on his feet.",
+        "50-year-old female severe vertigo, feels like the room is spinning. She is gripping furniture tightly, afraid she might fall.",
+        "72-year-old male lightheaded and nauseated, worried he may collapse. A neighbour is staying with him as he becomes more unsteady.",
+        "38-year-old female sudden imbalance and difficulty standing. A colleague is helping her sit down as she says she feels like she might faint."
+      ]
+    },
+    {
+      category: "Back pain",
+      frequency: 1,
+      maxAmbulanceEta: 30,
+      presentations: [
+        "60-year-old male severe back pain, unable to move from position. He is lying on the floor at home, unable to get up despite trying.",
+        "55-year-old female sudden onset back pain after lifting, now unable to stand upright. A family member is supporting her as she struggles to move.",
+        "70-year-old male immobile due to pain, unable to stand. He is stuck in a chair and cannot get up on his own.",
+        "48-year-old female back pain worsening and limiting movement. A colleague is helping her stay still as she cannot move without severe pain."
+      ]
+    },
+    {
+      category: "Choking",
+      frequency: 3,
+      maxAmbulanceEta: 10,
+      presentations: [
+        "65-year-old male unable to speak, clutching his throat. Family members are trying to help, realising he cannot breathe properly.",
+        "4-year-old child choking, distressed and unable to cough properly. Parents are worrying as the child struggles to breathe.",
+        "70-year-old female with partial airway obstruction, coughing weakly. A relative is with her, increasingly worried she is not improving.",
+        "50-year-old male struggling to breathe while eating, becoming increasingly distressed. Others at the table are urgently trying to help."
+      ]
+    },
+    {
+      category: "Abdominal pain",
+      frequency: 1,
+      maxAmbulanceEta: 30,
+      presentations: [
+        "54-year-old female severe abdominal pain, unable to stand upright. She is lying on the floor at home, unable to get comfortable.",
+        "63-year-old male worsening abdominal pain with nausea. His partner says it has been getting steadily worse over the last few hours.",
+        "45-year-old female sudden severe abdominal discomfort. She has stopped what she was doing and cannot continue.",
+        "70-year-old male abdominal pain and sweating, looking visibly unwell. A family member is with him and concerned about how unwell he looks."
+      ]
+    },
+    {
+      category: "Unwell child",
+      frequency: 1,
+      maxAmbulanceEta: 30,
+      presentations: [
+        "4-year-old child lethargic and not responding normally. Parent says this is very unlike them and they are struggling to keep them awake.",
+        "5-year-old with high fever and reduced activity, lying still and not interacting. Parent increasingly worried as this is not normal behaviour.",
+        "3-year-old unusually drowsy and floppy. Parent unable to wake them properly despite trying repeatedly.",
+        "6-year-old child very unwell, not responding as usual. Parent concerned and seeking urgent help."
+      ]
+    },
+    {
+      category: "Unwell",
+      frequency: 1,
+      maxAmbulanceEta: 30,
+      presentations: [
+        "80-year-old female generally unwell, reduced intake. Her daughter says she has barely eaten or drunk all week and is becoming weaker.",
+        "65-year-old male feeling weak and unsteady, struggling to move around the house. His partner is worried he may fall.",
+        "72-year-old female gradual deterioration over the past few days, now much weaker and unable to manage at home. Family say she is “not herself”.",
+        "58-year-old male non-specific illness worsening, unable to carry on with normal activities. A colleague noticed he looked very unwell and advised seeking help.",
+        "78-year-old female feeling very unwell and weak, unable to get out of bed. Family concerned about sudden change.",
+        "65-year-old male unable to stand due to general illness, says he feels too weak to move. No improvement with rest.",
+        "72-year-old female deteriorating over the day, now unable to continue normal activities. Family increasingly concerned.",
+        "80-year-old male generally unwell and lethargic, barely responsive compared to usual. Family say this is a sudden change."
+      ]
+    },
+    {
+      category: "Allergic reaction",
+      frequency: 3,
+      maxAmbulanceEta: 10,
+      presentations: [
+        "30-year-old male swelling of lips and difficulty breathing. Symptoms came on quickly after eating and are getting worse.",
+        "22-year-old female rash and throat tightness, becoming increasingly anxious as breathing feels more difficult. Friends are concerned it is worsening.",
+        "40-year-old male allergic reaction worsening rapidly, struggling to breathe properly. Others nearby are trying to help.",
+        "55-year-old female possible anaphylaxis symptoms, feeling her throat closing.",
+        "19-year-old male possible anaphylaxis symptoms, throat tightening and breathing becoming difficult."
+      ]
+    }
+  ];
+
+  let currentCall = null;
+  let declineCount = 0;
+  let generating = false;
+
+  const callPanel = document.getElementById("callPanel");
+  const callCategory = document.getElementById("callCategory");
+  const callPresentation = document.getElementById("callPresentation");
+  const callLocation = document.getElementById("callLocation");
+  const yourEta = document.getElementById("yourEta");
+  const eeastEta = document.getElementById("eeastEta");
+  const dispatchMessage = document.getElementById("dispatchMessage");
+  const donationPanel = document.getElementById("donationPanel");
+  const decisionButtons = document.getElementById("decisionButtons");
+
+  const acceptResponse = document.getElementById("acceptResponse");
+  const declineResponse = document.getElementById("declineResponse");
+  const restartDispatch = document.getElementById("restartDispatch");
+
+  function randomItem(array) {
+    return array[Math.floor(Math.random() * array.length)];
+  }
+
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function buildWeightedCategories() {
+    const pool = [];
+    categories.forEach(cat => {
+      for (let i = 0; i < cat.frequency; i++) {
+        pool.push(cat);
+      }
+    });
+    return pool;
+  }
+
+  function generateCall() {
+    if (generating) return;
+    generating = true;
+
+    donationPanel.classList.add("hidden");
+    decisionButtons.classList.remove("hidden");
+
+    callPanel.classList.add("loading");
+    dispatchMessage.textContent = "New 999 call incoming...";
+
+    setTimeout(() => {
+      const weightedCategories = buildWeightedCategories();
+      const selectedCategory = randomItem(weightedCategories);
+      const selectedPresentation = randomItem(selectedCategory.presentations);
+      const selectedLocation = randomItem(locations);
+
+      const responderEta = randomInt(1, 10);
+
+      const rawAmbulanceEta = Math.round(
+        responderEta * (1 + Math.random() * 2)
+      );
+
+      const ambulanceEta = Math.min(
+        rawAmbulanceEta,
+        selectedCategory.maxAmbulanceEta
+      );
+
+      currentCall = {
+        category: selectedCategory.category,
+        presentation: selectedPresentation,
+        location: selectedLocation,
+        responderEtaMinutes: responderEta,
+        ambulanceEtaMinutes: ambulanceEta,
+        maxAmbulanceEtaMinutes: selectedCategory.maxAmbulanceEta,
+        generatedAt: new Date().toISOString()
+      };
+
+      callCategory.textContent = currentCall.category;
+      callPresentation.textContent = currentCall.presentation;
+      callLocation.textContent = currentCall.location;
+      yourEta.textContent = currentCall.responderEtaMinutes + " min";
+      eeastEta.textContent = currentCall.ambulanceEtaMinutes + " min";
+
+      dispatchMessage.textContent =
+        "A nearby student Community First Responder is available. Would you accept this response?";
+
+      callPanel.classList.remove("loading");
+      generating = false;
+    }, 650);
+  }
+
+  function acceptCall() {
+    if (!currentCall || generating) return;
+
+    dispatchMessage.textContent = "Response accepted. Preparing route...";
+    decisionButtons.classList.add("hidden");
+
+    if (typeof window.startStage2 === "function") {
+      window.startStage2(currentCall);
+    } else {
+      console.log("Stage 2 call data:", currentCall);
+    }
+  }
+
+  function declineCall() {
+    if (!currentCall || generating) return;
+
+    declineCount += 1;
+
+    if (declineCount >= 4) {
+      callPanel.classList.add("loading");
+      decisionButtons.classList.add("hidden");
+
+      dispatchMessage.textContent =
+        "No CFR dispatched. The patient continues waiting for the nearest ambulance resource.";
+
+      setTimeout(() => {
+        callPanel.classList.remove("loading");
+        donationPanel.classList.remove("hidden");
+      }, 1200);
+
+      return;
+    }
+
+    dispatchMessage.textContent =
+      "No CFR dispatched. The patient continues waiting for the nearest ambulance resource.";
+
+    callPanel.classList.add("loading");
+
+    setTimeout(() => {
+      generateCall();
+    }, 3200);
+  }
+
+  function restart() {
+    declineCount = 0;
+    generateCall();
+  }
+
+  acceptResponse.addEventListener("click", acceptCall);
+  declineResponse.addEventListener("click", declineCall);
+  restartDispatch.addEventListener("click", restart);
+
+  generateCall();
+})();
+</script>
+
+
+<div id="stage2Stage3" class="response-module hidden">
+
+  <!-- STAGE 2 -->
+  <div id="stage2" class="response-card">
+    <div class="response-header">
+      <div>
+        <div class="response-kicker">Response route</div>
+        <h2>Navigate to the patient</h2>
+      </div>
+      <div class="route-badge">Click junctions</div>
+    </div>
+
+    <div class="incident-strip">
+      <strong id="s2Category">—</strong>
+      <span id="s2Presentation">—</span>
+      <small>Location: <b id="s2Location">—</b></small>
+    </div>
+
+    <div class="route-stats">
+      <div><span id="routeTime">0:00</span><small>Your route time</small></div>
+      <div><span id="routeEta">—</span><small>Target ETA</small></div>
+      <div><span id="ambulanceEtaStage2">—</span><small>Ambulance ETA</small></div>
+    </div>
+
+    <div class="map-wrap">
+      <svg id="responseMap" viewBox="0 0 820 520">
+        <g id="roadLayer2"></g>
+        <g id="junctionLayer2"></g>
+        <g id="markerLayer2"></g>
+      </svg>
+    </div>
+
+    <div class="legend">
+      <span><i class="green"></i>Major road · faster</span>
+      <span><i class="white"></i>Normal road</span>
+      <span><i class="blue"></i>Narrow road · slower</span>
+      <span><i class="red"></i>Traffic · delayed</span>
+    </div>
+
+    <p id="routeMessage" class="route-message">
+      Choose the next connected junction. The fastest route is not always the most obvious.
+    </p>
+
+    <button id="resetRoute2" class="secondary-btn">Restart route</button>
+  </div>
+
+  <!-- STAGE 3 -->
+  <div id="stage3" class="response-card hidden">
+    <div class="response-header">
+      <div>
+        <div class="response-kicker">On-scene impact</div>
+        <h2 id="arrivalTitle">You arrived on scene</h2>
+      </div>
+    </div>
+
+    <div class="impact-summary">
+      <p id="arrivalText"></p>
+    </div>
+
+    <h3>What can a responder contribute?</h3>
+    <p class="impact-intro">
+      Select the actions that help turn waiting time into care time.
+    </p>
+
+    <div id="impactActions" class="impact-actions"></div>
+
+    <div id="impactResult" class="impact-result hidden">
+      <h3>You helped create early support around the patient.</h3>
+      <p id="impactResultText"></p>
+      <p>
+        Our volunteers do this for real across Cambridge, in their own time, using a response vehicle and equipment funded through donations.
+      </p>
+
+      <div class="stage3-buttons">
+        <a href="#fundraising" class="donate-btn-stage3">Donate</a>
+        <button id="tryAnotherCall" class="secondary-btn">Try another call</button>
+        <button id="continueStage4" class="secondary-btn">Continue to clinical scenario</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+.response-module {
+  width: 100%;
+  max-width: 860px;
+  margin: 1.5rem auto 0;
+  font-family: 'DM Sans', Inter, Arial, sans-serif;
+  color: #f7f2ea;
+}
+
+.response-card {
+  background:
+    radial-gradient(circle at 88% 8%, rgba(255, 215, 0, 0.12), transparent 30%),
+    radial-gradient(circle at 12% 90%, rgba(255,255,255,0.05), transparent 25%),
+    rgba(4, 22, 45, 0.97);
+  border: 1px solid rgba(255, 215, 0, 0.24);
+  border-radius: 24px;
+  padding: 1.5rem;
+  box-shadow: 0 18px 55px rgba(0,0,0,0.32);
+}
+
+.response-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.response-kicker {
+  color: #ffd700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-bottom: 0.45rem;
+}
+
+.response-card h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  line-height: 1.05;
+}
+
+.route-badge {
+  color: #04162d;
+  background: #ffd700;
+  font-weight: 900;
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.incident-strip {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.065);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+.incident-strip strong {
+  display: block;
+  color: #ffd700;
+  margin-bottom: 0.35rem;
+}
+
+.incident-strip span {
+  display: block;
+  color: white;
+  line-height: 1.45;
+  margin-bottom: 0.5rem;
+}
+
+.incident-strip small {
+  color: rgba(247,242,234,0.7);
+}
+
+.route-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+
+.route-stats div {
+  background: rgba(2,14,30,0.72);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 15px;
+  padding: 0.8rem;
+  text-align: center;
+}
+
+.route-stats span {
+  display: block;
+  color: #ffd700;
+  font-weight: 900;
+  font-size: 1.25rem;
+}
+
+.route-stats small {
+  color: rgba(247,242,234,0.65);
+}
+
+.map-wrap {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12);
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.04), transparent 35%),
+    rgba(2,14,30,0.96);
+}
+
+#responseMap {
+  width: 100%;
+  display: block;
+  min-height: 420px;
+}
+
+.road2 {
+  stroke-linecap: round;
+  stroke-width: 9;
+  opacity: 0.9;
+  cursor: pointer;
+}
+
+.road-major { stroke: #37d67a; }
+.road-normal { stroke: rgba(255,255,255,0.86); }
+.road-narrow { stroke: #5da8ff; }
+.road-traffic { stroke: #ff4d4d; }
+
+.road-used {
+  stroke: #ffd700 !important;
+  stroke-width: 12;
+}
+
+.junction2 {
+  fill: #04162d;
+  stroke: rgba(255,255,255,0.75);
+  stroke-width: 3;
+  cursor: pointer;
+}
+
+.junction2.available {
+  fill: #ffd700;
+  stroke: #fff2a8;
+}
+
+.junction2.current {
+  fill: #ffd700;
+  stroke: #fff2a8;
+  stroke-width: 5;
+}
+
+.junction2.patient-node {
+  fill: #ff4d4d;
+  stroke: #ffd1d1;
+  stroke-width: 5;
+}
+
+.marker-label {
+  fill: rgba(247,242,234,0.82);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.vehicle-marker {
+  font-size: 25px;
+  pointer-events: none;
+}
+
+.patient-marker {
+  font-size: 24px;
+  pointer-events: none;
+}
+
+.legend {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+  color: rgba(247,242,234,0.75);
+  font-size: 0.86rem;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.legend i {
+  width: 16px;
+  height: 5px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.legend .green { background: #37d67a; }
+.legend .white { background: white; }
+.legend .blue { background: #5da8ff; }
+.legend .red { background: #ff4d4d; }
+
+.route-message {
+  color: rgba(247,242,234,0.84);
+  line-height: 1.45;
+  margin: 1rem 0 0;
+}
+
+.secondary-btn {
+  margin-top: 1rem;
+  background: transparent;
+  color: rgba(247,242,234,0.86);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 999px;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  font-weight: 800;
+  font-family: inherit;
+}
+
+.secondary-btn:hover {
+  color: #ffd700;
+  border-color: rgba(255,215,0,0.48);
+}
+
+.impact-summary {
+  margin-top: 1rem;
+  border-radius: 18px;
+  padding: 1rem;
+  background: rgba(255,255,255,0.065);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+.impact-summary p,
+.impact-intro {
+  color: rgba(247,242,234,0.86);
+  line-height: 1.55;
+}
+
+.impact-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.impact-action {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: white;
+  border-radius: 16px;
+  padding: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.impact-action strong {
+  display: block;
+  color: #ffd700;
+  margin-bottom: 0.25rem;
+}
+
+.impact-action span {
+  color: rgba(247,242,234,0.76);
+  line-height: 1.35;
+}
+
+.impact-action.selected {
+  background: rgba(255,215,0,0.12);
+  border-color: rgba(255,215,0,0.46);
+}
+
+.impact-result {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 18px;
+  background: rgba(255,215,0,0.09);
+  border: 1px solid rgba(255,215,0,0.24);
+}
+
+.impact-result h3 {
+  color: #ffd700;
+  margin: 0 0 0.5rem;
+}
+
+.impact-result p {
+  color: rgba(247,242,234,0.86);
+  line-height: 1.5;
+}
+
+.stage3-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.donate-btn-stage3 {
+  margin-top: 1rem;
+  background: #ffd700;
+  color: #04162d;
+  border-radius: 999px;
+  padding: 0.75rem 1rem;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.hidden { display: none; }
+
+@media (max-width: 620px) {
+  .response-card { padding: 1.1rem; }
+  .route-stats { grid-template-columns: 1fr; }
+  .impact-actions { grid-template-columns: 1fr; }
+  #responseMap { min-height: 360px; }
+}
+</style>
+
+<script>
+(function () {
+  const module = document.getElementById("stage2Stage3");
+  const stage2 = document.getElementById("stage2");
+  const stage3 = document.getElementById("stage3");
+
+  const s2Category = document.getElementById("s2Category");
+  const s2Presentation = document.getElementById("s2Presentation");
+  const s2Location = document.getElementById("s2Location");
+
+  const routeTimeEl = document.getElementById("routeTime");
+  const routeEtaEl = document.getElementById("routeEta");
+  const ambulanceEtaEl = document.getElementById("ambulanceEtaStage2");
+  const routeMessage = document.getElementById("routeMessage");
+
+  const roadLayer = document.getElementById("roadLayer2");
+  const junctionLayer = document.getElementById("junctionLayer2");
+  const markerLayer = document.getElementById("markerLayer2");
+
+  const resetRouteBtn = document.getElementById("resetRoute2");
+
+  const arrivalTitle = document.getElementById("arrivalTitle");
+  const arrivalText = document.getElementById("arrivalText");
+  const impactActions = document.getElementById("impactActions");
+  const impactResult = document.getElementById("impactResult");
+  const impactResultText = document.getElementById("impactResultText");
+  const tryAnotherCall = document.getElementById("tryAnotherCall");
+  const continueStage4 = document.getElementById("continueStage4");
+
+  let currentCall = null;
+  let nodes = [];
+  let edges = [];
+  let currentNode = 0;
+  let patientNode = 0;
+  let elapsedSeconds = 0;
+  let targetSeconds = 0;
+  let routeTaken = [];
+  let selectedImpactCount = 0;
+  let stage2Result = null;
+
+  const roadTypes = {
+    major: { label: "Major road", speed: 1.5, cls: "road-major" },
+    normal: { label: "Normal road", speed: 1.0, cls: "road-normal" },
+    narrow: { label: "Narrow road", speed: 0.75, cls: "road-narrow" },
+    traffic: { label: "Traffic delay", speed: 0.5, cls: "road-traffic" }
+  };
+
+  const typePool = ["major", "normal", "normal", "normal", "narrow", "narrow", "traffic"];
+
+  function rand(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  function randInt(min, max) {
+    return Math.floor(rand(min, max + 1));
+  }
+
+  function randomItem(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function formatTime(seconds) {
+    seconds = Math.max(0, Math.round(seconds));
+    const m = Math.floor(seconds / 60);
+    const s = String(seconds % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function createSvg(tag, attrs) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    return el;
+  }
+
+  function clear(el) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  function distance(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
+  function edgeId(a, b) {
+    return [a, b].sort((x, y) => x - y).join("-");
+  }
+
+  function connectedEdges(nodeId) {
+    return edges.filter(e => e.a === nodeId || e.b === nodeId);
+  }
+
+  function neighbourFromEdge(edge, nodeId) {
+    return edge.a === nodeId ? edge.b : edge.a;
+  }
+
+  function getEdgeBetween(a, b) {
+    return edges.find(e => (e.a === a && e.b === b) || (e.a === b && e.b === a));
+  }
+
+  function shortestPath(start, end) {
+    const dist = Array(nodes.length).fill(Infinity);
+    const prev = Array(nodes.length).fill(null);
+    const visited = new Set();
+    dist[start] = 0;
+
+    while (visited.size < nodes.length) {
+      let u = -1;
+      let best = Infinity;
+
+      for (let i = 0; i < nodes.length; i++) {
+        if (!visited.has(i) && dist[i] < best) {
+          best = dist[i];
+          u = i;
+        }
+      }
+
+      if (u === -1 || u === end) break;
+      visited.add(u);
+
+      connectedEdges(u).forEach(edge => {
+        const v = neighbourFromEdge(edge, u);
+        const alt = dist[u] + edge.cost;
+        if (alt < dist[v]) {
+          dist[v] = alt;
+          prev[v] = u;
+        }
+      });
+    }
+
+    const path = [];
+    let cur = end;
+    while (cur !== null) {
+      path.unshift(cur);
+      cur = prev[cur];
+    }
+
+    return { cost: dist[end], path };
+  }
+
+  function generateNodes() {
+    nodes = [];
+
+    const cols = 5;
+    const rows = 4;
+    const startX = 90;
+    const startY = 80;
+    const gapX = 155;
+    const gapY = 105;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        nodes.push({
+          id: nodes.length,
+          x: startX + c * gapX + rand(-24, 24),
+          y: startY + r * gapY + rand(-22, 22)
+        });
+      }
+    }
+
+    nodes[0].x = 70;
+    nodes[0].y = 440;
+  }
+
+  function addEdge(a, b, typeOverride) {
+    if (a === b || getEdgeBetween(a, b)) return;
+
+    const type = typeOverride || randomItem(typePool);
+    const d = distance(nodes[a], nodes[b]);
+
+    edges.push({
+      a,
+      b,
+      type,
+      base: d,
+      cost: d / roadTypes[type].speed,
+      used: false
+    });
+  }
+
+  function generateEdges() {
+    edges = [];
+
+    const index = (r, c) => r * 5 + c;
+
+    // Grid backbone
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 5; c++) {
+        if (c < 4) addEdge(index(r, c), index(r, c + 1));
+        if (r < 3) addEdge(index(r, c), index(r + 1, c));
+      }
+    }
+
+    // Diagonal complexity
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (Math.random() < 0.55) addEdge(index(r, c), index(r + 1, c + 1));
+        if (Math.random() < 0.45) addEdge(index(r + 1, c), index(r, c + 1));
+      }
+    }
+
+    // Longer cross-links
+    for (let i = 0; i < 8; i++) {
+      const a = randInt(1, nodes.length - 1);
+      const b = randInt(1, nodes.length - 1);
+      if (distance(nodes[a], nodes[b]) < 290) addEdge(a, b);
+    }
+
+    // Start/base links
+    addEdge(0, 15, "major");
+    addEdge(0, 16, "normal");
+    addEdge(0, 10, "narrow");
+  }
+
+  function choosePatientNode() {
+    const possible = nodes
+      .filter(n => n.id !== 0)
+      .map(n => n.id)
+      .filter(id => {
+        const sp = shortestPath(0, id);
+        return Number.isFinite(sp.cost) && sp.path.length >= 4;
+      });
+
+    patientNode = randomItem(possible);
+  }
+
+  function scaleCostsToTarget() {
+    const sp = shortestPath(0, patientNode);
+    const target = targetSeconds;
+    const factor = target / sp.cost;
+
+    edges.forEach(e => {
+      e.cost = e.cost * factor;
+    });
+  }
+
+  function drawMap() {
+    clear(roadLayer);
+    clear(junctionLayer);
+    clear(markerLayer);
+
+    edges.forEach(edge => {
+      const a = nodes[edge.a];
+      const b = nodes[edge.b];
+
+      const line = createSvg("line", {
+        x1: a.x,
+        y1: a.y,
+        x2: b.x,
+        y2: b.y,
+        class: `road2 ${roadTypes[edge.type].cls}`,
+        "data-edge": edgeId(edge.a, edge.b)
+      });
+
+      line.addEventListener("click", () => {
+        const next = edge.a === currentNode ? edge.b : edge.b === currentNode ? edge.a : null;
+        if (next !== null) moveToNode(next);
+      });
+
+      roadLayer.appendChild(line);
+    });
+
+    nodes.forEach(node => {
+      const circle = createSvg("circle", {
+        cx: node.x,
+        cy: node.y,
+        r: 9,
+        class: "junction2",
+        "data-node": node.id
+      });
+
+      circle.addEventListener("click", () => moveToNode(node.id));
+      junctionLayer.appendChild(circle);
+    });
+
+    drawMarkers();
+    updateAvailableNodes();
+  }
+
+  function drawMarkers() {
+    clear(markerLayer);
+
+    const base = nodes[0];
+    const patient = nodes[patientNode];
+    const current = nodes[currentNode];
+
+    const baseText = createSvg("text", {
+      x: base.x - 40,
+      y: base.y + 38,
+      class: "marker-label"
+    });
+    baseText.textContent = "Responder base";
+
+    const patientText = createSvg("text", {
+      x: patient.x - 30,
+      y: patient.y - 24,
+      class: "marker-label"
+    });
+    patientText.textContent = "Patient";
+
+    const vehicle = createSvg("text", {
+      x: current.x,
+      y: current.y + 9,
+      "text-anchor": "middle",
+      class: "vehicle-marker"
+    });
+    vehicle.textContent = "🚑";
+
+    const patientIcon = createSvg("text", {
+      x: patient.x,
+      y: patient.y + 9,
+      "text-anchor": "middle",
+      class: "patient-marker"
+    });
+    patientIcon.textContent = "📍";
+
+    markerLayer.appendChild(baseText);
+    markerLayer.appendChild(patientText);
+    markerLayer.appendChild(patientIcon);
+    markerLayer.appendChild(vehicle);
+  }
+
+  function updateAvailableNodes() {
+    const available = connectedEdges(currentNode).map(e => neighbourFromEdge(e, currentNode));
+
+    document.querySelectorAll(".junction2").forEach(el => {
+      const id = Number(el.getAttribute("data-node"));
+      el.classList.remove("available", "current", "patient-node");
+
+      if (id === currentNode) el.classList.add("current");
+      if (id === patientNode) el.classList.add("patient-node");
+      if (available.includes(id)) el.classList.add("available");
+    });
+  }
+
+  function updateStats() {
+    routeTimeEl.textContent = formatTime(elapsedSeconds);
+    routeEtaEl.textContent = `${currentCall.responderEtaMinutes}:00`;
+    ambulanceEtaEl.textContent = `${currentCall.ambulanceEtaMinutes}:00`;
+  }
+
+  function moveToNode(nodeId) {
+    if (nodeId === currentNode) return;
+
+    const edge = getEdgeBetween(currentNode, nodeId);
+
+    if (!edge) {
+      routeMessage.textContent = "That junction is not directly connected. Choose one of the highlighted junctions.";
+      return;
+    }
+
+    const previous = currentNode;
+    currentNode = nodeId;
+
+    elapsedSeconds += edge.cost;
+    routeTaken.push({
+      from: previous,
+      to: nodeId,
+      roadType: edge.type,
+      seconds: Math.round(edge.cost)
+    });
+
+    const line = document.querySelector(`.road2[data-edge="${edgeId(previous, nodeId)}"]`);
+    if (line) line.classList.add("road-used");
+
+    updateStats();
+    drawMarkers();
+    updateAvailableNodes();
+
+    routeMessage.textContent = `You used a ${roadTypes[edge.type].label.toLowerCase()}. Choose the next junction.`;
+
+    if (currentNode === patientNode) finishRoute();
+  }
+
+  function finishRoute() {
+    const actualMinutes = Math.round(elapsedSeconds / 60);
+    const ambulanceMinutes = currentCall.ambulanceEtaMinutes;
+    const diff = ambulanceMinutes - actualMinutes;
+
+    let status;
+    if (diff >= 2) status = "before";
+    else status = "same_or_after";
+
+    stage2Result = {
+      actualResponseTimeMinutes: actualMinutes,
+      ambulanceEtaMinutes: ambulanceMinutes,
+      arrivalStatus: status,
+      timeDifferenceMinutes: diff,
+      routeTaken
+    };
+
+    setTimeout(() => showStage3(), 500);
+  }
+
+  function resetRoute() {
+    currentNode = 0;
+    elapsedSeconds = 0;
+    routeTaken = [];
+    edges.forEach(e => e.used = false);
+    document.querySelectorAll(".road2").forEach(r => r.classList.remove("road-used"));
+    updateStats();
+    drawMarkers();
+    updateAvailableNodes();
+    routeMessage.textContent = "Route restarted. Choose the next connected junction.";
+  }
+
+  function buildStage2(callData) {
+    currentCall = callData;
+    targetSeconds = Math.max(60, callData.responderEtaMinutes * 60);
+
+    module.classList.remove("hidden");
+    stage2.classList.remove("hidden");
+    stage3.classList.add("hidden");
+
+    s2Category.textContent = callData.category;
+    s2Presentation.textContent = callData.presentation;
+    s2Location.textContent = callData.location;
+
+    generateNodes();
+    generateEdges();
+    choosePatientNode();
+    scaleCostsToTarget();
+
+    currentNode = 0;
+    elapsedSeconds = 0;
+    routeTaken = [];
+
+    drawMap();
+    updateStats();
+
+    routeMessage.textContent = "Choose the next connected junction. The fastest route is not always the most obvious.";
+
+    module.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function showStage3() {
+    stage2.classList.add("hidden");
+    stage3.classList.remove("hidden");
+
+    const actual = stage2Result.actualResponseTimeMinutes;
+    const ambulance = stage2Result.ambulanceEtaMinutes;
+    const diff = stage2Result.timeDifferenceMinutes;
+
+    if (stage2Result.arrivalStatus === "before") {
+      arrivalTitle.textContent = "You arrived before the ambulance.";
+      arrivalText.textContent =
+        `You reached the patient in ${actual} minutes. The ambulance ETA was ${ambulance} minutes, creating around ${Math.max(0, diff)} minutes where trained support could begin before the crew arrived. For the patient, this means they are no longer waiting alone. A Community First Responder can assess what is happening, provide reassurance, recognise deterioration, update ambulance control and prepare the scene so the ambulance crew arrives to a clearer picture.`;
+    } else {
+      arrivalTitle.textContent = "The ambulance crew arrived first.";
+      arrivalText.textContent =
+        `You reached the patient in ${actual} minutes, with the ambulance ETA at ${ambulance} minutes. Even when the ambulance arrives first, the responder can still add value by supporting ongoing care, helping with observations, gathering information from family or bystanders, reassuring the patient, and giving practical support on scene. For the patient and crew, this means more trained help at a stressful moment.`;
+    }
+
+    selectedImpactCount = 0;
+    impactResult.classList.add("hidden");
+    buildImpactActions();
+
+    stage3.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function getImpactActionsForCategory(category) {
+    const base = [
+      {
+        title: "Reassure the patient",
+        text: "Calm, trained support can make the scene feel less frightening."
+      },
+      {
+        title: "Gather information",
+        text: "Family and bystanders often hold vital details for the crew."
+      },
+      {
+        title: "Prepare handover",
+        text: "A clear handover helps the ambulance crew act quickly."
+      },
+      {
+        title: "Support the scene",
+        text: "Extra trained hands can make care smoother and safer."
+      }
+    ];
+
+    const specific = {
+      "Cardiac arrest": [
+        { title: "Start or continue CPR", text: "Immediate CPR helps maintain circulation before advanced help arrives." },
+        { title: "Use the defibrillator", text: "Early defibrillation can be life-saving in shockable rhythms." },
+        { title: "Support bystanders", text: "Responders help keep people focused during a frightening emergency." },
+        { title: "Prepare for crew arrival", text: "A clear scene lets the ambulance crew take over rapidly." }
+      ],
+      "Chest pain": [
+        { title: "Assess symptoms", text: "Early assessment helps identify deterioration and urgency." },
+        { title: "Take observations", text: "Pulse, breathing and other observations build a clearer picture." },
+        { title: "Update ambulance control", text: "Worsening symptoms can be escalated before the crew arrives." },
+        { title: "Reassure the patient", text: "Chest pain is frightening; calm support matters." }
+      ],
+      "Respiratory distress": [
+        { title: "Assess breathing", text: "Recognising severe breathing difficulty early is crucial." },
+        { title: "Support positioning", text: "Simple positioning can help a patient breathe more comfortably." },
+        { title: "Monitor deterioration", text: "Breathing can worsen quickly and needs close observation." },
+        { title: "Escalate concerns", text: "A responder can update control if the patient deteriorates." }
+      ],
+      "Shortness of breath": [
+        { title: "Assess breathing", text: "Early assessment helps judge how serious the breathlessness is." },
+        { title: "Support positioning", text: "Sitting upright and reassurance can reduce distress." },
+        { title: "Monitor changes", text: "Responders can spot if the patient is tiring or worsening." },
+        { title: "Prepare handover", text: "A clear update helps the crew understand the timeline." }
+      ],
+      "Stroke": [
+        { title: "Recognise FAST signs", text: "Early recognition supports faster escalation and treatment." },
+        { title: "Establish time of onset", text: "Knowing when symptoms started can be critical later." },
+        { title: "Reassure family", text: "Sudden stroke symptoms are frightening for everyone present." },
+        { title: "Prepare handover", text: "Clear information helps the ambulance crew move quickly." }
+      ],
+      "Major haemorrhage": [
+        { title: "Control bleeding", text: "Immediate pressure and haemorrhage control can be critical." },
+        { title: "Monitor the patient", text: "Pale, weak or confused patients may be deteriorating." },
+        { title: "Support bystanders", text: "Responders guide people already trying to help." },
+        { title: "Prepare handover", text: "The crew needs a clear picture of blood loss and timing." }
+      ],
+      "Severe bleeding": [
+        { title: "Control bleeding", text: "Early pressure and wound care can reduce ongoing blood loss." },
+        { title: "Assess deterioration", text: "Becoming pale or weak may signal worsening condition." },
+        { title: "Reassure patient", text: "Bleeding can be frightening and chaotic." },
+        { title: "Support crew arrival", text: "A prepared scene helps care continue smoothly." }
+      ],
+      "Seizure": [
+        { title: "Keep the patient safe", text: "Protecting from injury during and after a seizure matters." },
+        { title: "Time the seizure", text: "Duration helps identify high-risk seizure activity." },
+        { title: "Monitor recovery", text: "Not recovering normally can be a serious sign." },
+        { title: "Reassure witnesses", text: "Friends and family often need calm guidance." }
+      ]
+    };
+
+    return specific[category] || base;
+  }
+
+  function buildImpactActions() {
+    clear(impactActions);
+
+    const actions = getImpactActionsForCategory(currentCall.category);
+
+    actions.forEach(action => {
+      const btn = document.createElement("button");
+      btn.className = "impact-action";
+      btn.innerHTML = `<strong>${action.title}</strong><span>${action.text}</span>`;
+
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("selected")) return;
+
+        btn.classList.add("selected");
+        selectedImpactCount++;
+
+        if (selectedImpactCount >= 3) {
+          showImpactResult();
+        }
+      });
+
+      impactActions.appendChild(btn);
+    });
+  }
+
+  function showImpactResult() {
+    impactResult.classList.remove("hidden");
+
+    if (stage2Result.arrivalStatus === "before") {
+      impactResultText.textContent =
+        "You used the minutes before the ambulance arrived to create assessment, reassurance, escalation and preparation. This is the gap our responders help fill across Cambridge.";
+    } else {
+      impactResultText.textContent =
+        "Even when the ambulance crew is already there, trained responders can strengthen the scene with observations, reassurance, information gathering and practical support.";
+    }
+
+    impactResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  resetRouteBtn.addEventListener("click", resetRoute);
+
+  tryAnotherCall.addEventListener("click", () => {
+    module.classList.add("hidden");
+    const restart = document.getElementById("restartDispatch");
+    if (restart) restart.click();
+  });
+
+  continueStage4.addEventListener("click", () => {
+    if (typeof window.startStage4 === "function") {
+      window.startStage4(currentCall, stage2Result);
+    } else {
+      alert("Stage 4 will be added next.");
+      console.log("Stage 4 data:", { callData: currentCall, stage2Result });
+    }
+  });
+
+  window.startStage2 = function (callData) {
+    buildStage2(callData);
+  };
+})();
+</script>
+
+<div id="stage2Stage3" class="response-module hidden">
+
+  <!-- STAGE 2 -->
+  <div id="stage2" class="response-card">
+    <div class="response-header">
+      <div>
+        <div class="response-kicker">Response route</div>
+        <h2>Navigate to the patient</h2>
+      </div>
+      <div class="route-badge">Click junctions</div>
+    </div>
+
+    <div class="incident-strip">
+      <strong id="s2Category">—</strong>
+      <span id="s2Presentation">—</span>
+      <small>Location: <b id="s2Location">—</b></small>
+    </div>
+
+    <div class="route-stats">
+      <div><span id="routeTime">0:00</span><small>Your route time</small></div>
+      <div><span id="routeEta">—</span><small>Target ETA</small></div>
+      <div><span id="ambulanceEtaStage2">—</span><small>Ambulance ETA</small></div>
+    </div>
+
+    <div class="map-wrap">
+      <svg id="responseMap" viewBox="0 0 820 520">
+        <g id="roadLayer2"></g>
+        <g id="junctionLayer2"></g>
+        <g id="markerLayer2"></g>
+      </svg>
+    </div>
+
+    <div class="legend">
+      <span><i class="green"></i>Major road · faster</span>
+      <span><i class="white"></i>Normal road</span>
+      <span><i class="blue"></i>Narrow road · slower</span>
+      <span><i class="red"></i>Traffic · delayed</span>
+    </div>
+
+    <p id="routeMessage" class="route-message">
+      Choose the next connected junction. The fastest route is not always the most obvious.
+    </p>
+
+    <button id="resetRoute2" class="secondary-btn">Restart route</button>
+  </div>
+
+  <!-- STAGE 3 -->
+  <div id="stage3" class="response-card hidden">
+    <div class="response-header">
+      <div>
+        <div class="response-kicker">On-scene impact</div>
+        <h2 id="arrivalTitle">You arrived on scene</h2>
+      </div>
+    </div>
+
+    <div class="impact-summary">
+      <p id="arrivalText"></p>
+    </div>
+
+    <h3>What can a responder contribute?</h3>
+    <p class="impact-intro">
+      Select the actions that help turn waiting time into care time.
+    </p>
+
+    <div id="impactActions" class="impact-actions"></div>
+
+    <div id="impactResult" class="impact-result hidden">
+      <h3>You helped create early support around the patient.</h3>
+      <p id="impactResultText"></p>
+      <p>
+        Our volunteers do this for real across Cambridge, in their own time, using a response vehicle and equipment funded through donations.
+      </p>
+
+      <div class="stage3-buttons">
+        <a href="#fundraising" class="donate-btn-stage3">Donate</a>
+        <button id="tryAnotherCall" class="secondary-btn">Try another call</button>
+        <button id="continueStage4" class="secondary-btn">Continue to clinical scenario</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+.response-module {
+  width: 100%;
+  max-width: 860px;
+  margin: 1.5rem auto 0;
+  font-family: 'DM Sans', Inter, Arial, sans-serif;
+  color: #f7f2ea;
+}
+
+.response-card {
+  background:
+    radial-gradient(circle at 88% 8%, rgba(255, 215, 0, 0.12), transparent 30%),
+    radial-gradient(circle at 12% 90%, rgba(255,255,255,0.05), transparent 25%),
+    rgba(4, 22, 45, 0.97);
+  border: 1px solid rgba(255, 215, 0, 0.24);
+  border-radius: 24px;
+  padding: 1.5rem;
+  box-shadow: 0 18px 55px rgba(0,0,0,0.32);
+}
+
+.response-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.response-kicker {
+  color: #ffd700;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-bottom: 0.45rem;
+}
+
+.response-card h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  line-height: 1.05;
+}
+
+.route-badge {
+  color: #04162d;
+  background: #ffd700;
+  font-weight: 900;
+  padding: 0.45rem 0.75rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.incident-strip {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.065);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+.incident-strip strong {
+  display: block;
+  color: #ffd700;
+  margin-bottom: 0.35rem;
+}
+
+.incident-strip span {
+  display: block;
+  color: white;
+  line-height: 1.45;
+  margin-bottom: 0.5rem;
+}
+
+.incident-strip small {
+  color: rgba(247,242,234,0.7);
+}
+
+.route-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+
+.route-stats div {
+  background: rgba(2,14,30,0.72);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 15px;
+  padding: 0.8rem;
+  text-align: center;
+}
+
+.route-stats span {
+  display: block;
+  color: #ffd700;
+  font-weight: 900;
+  font-size: 1.25rem;
+}
+
+.route-stats small {
+  color: rgba(247,242,234,0.65);
+}
+
+.map-wrap {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.12);
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.04), transparent 35%),
+    rgba(2,14,30,0.96);
+}
+
+#responseMap {
+  width: 100%;
+  display: block;
+  min-height: 420px;
+}
+
+.road2 {
+  stroke-linecap: round;
+  stroke-width: 9;
+  opacity: 0.9;
+  cursor: pointer;
+}
+
+.road-major { stroke: #37d67a; }
+.road-normal { stroke: rgba(255,255,255,0.86); }
+.road-narrow { stroke: #5da8ff; }
+.road-traffic { stroke: #ff4d4d; }
+
+.road-used {
+  stroke: #ffd700 !important;
+  stroke-width: 12;
+}
+
+.junction2 {
+  fill: #04162d;
+  stroke: rgba(255,255,255,0.75);
+  stroke-width: 3;
+  cursor: pointer;
+}
+
+.junction2.available {
+  fill: #ffd700;
+  stroke: #fff2a8;
+}
+
+.junction2.current {
+  fill: #ffd700;
+  stroke: #fff2a8;
+  stroke-width: 5;
+}
+
+.junction2.patient-node {
+  fill: #ff4d4d;
+  stroke: #ffd1d1;
+  stroke-width: 5;
+}
+
+.marker-label {
+  fill: rgba(247,242,234,0.82);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.vehicle-marker {
+  font-size: 25px;
+  pointer-events: none;
+}
+
+.patient-marker {
+  font-size: 24px;
+  pointer-events: none;
+}
+
+.legend {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+  color: rgba(247,242,234,0.75);
+  font-size: 0.86rem;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.legend i {
+  width: 16px;
+  height: 5px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.legend .green { background: #37d67a; }
+.legend .white { background: white; }
+.legend .blue { background: #5da8ff; }
+.legend .red { background: #ff4d4d; }
+
+.route-message {
+  color: rgba(247,242,234,0.84);
+  line-height: 1.45;
+  margin: 1rem 0 0;
+}
+
+.secondary-btn {
+  margin-top: 1rem;
+  background: transparent;
+  color: rgba(247,242,234,0.86);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 999px;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  font-weight: 800;
+  font-family: inherit;
+}
+
+.secondary-btn:hover {
+  color: #ffd700;
+  border-color: rgba(255,215,0,0.48);
+}
+
+.impact-summary {
+  margin-top: 1rem;
+  border-radius: 18px;
+  padding: 1rem;
+  background: rgba(255,255,255,0.065);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+.impact-summary p,
+.impact-intro {
+  color: rgba(247,242,234,0.86);
+  line-height: 1.55;
+}
+
+.impact-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.impact-action {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: white;
+  border-radius: 16px;
+  padding: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.impact-action strong {
+  display: block;
+  color: #ffd700;
+  margin-bottom: 0.25rem;
+}
+
+.impact-action span {
+  color: rgba(247,242,234,0.76);
+  line-height: 1.35;
+}
+
+.impact-action.selected {
+  background: rgba(255,215,0,0.12);
+  border-color: rgba(255,215,0,0.46);
+}
+
+.impact-result {
+  margin-top: 1rem;
+  padding: 1rem;
+  border-radius: 18px;
+  background: rgba(255,215,0,0.09);
+  border: 1px solid rgba(255,215,0,0.24);
+}
+
+.impact-result h3 {
+  color: #ffd700;
+  margin: 0 0 0.5rem;
+}
+
+.impact-result p {
+  color: rgba(247,242,234,0.86);
+  line-height: 1.5;
+}
+
+.stage3-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.donate-btn-stage3 {
+  margin-top: 1rem;
+  background: #ffd700;
+  color: #04162d;
+  border-radius: 999px;
+  padding: 0.75rem 1rem;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.hidden { display: none; }
+
+@media (max-width: 620px) {
+  .response-card { padding: 1.1rem; }
+  .route-stats { grid-template-columns: 1fr; }
+  .impact-actions { grid-template-columns: 1fr; }
+  #responseMap { min-height: 360px; }
+}
+</style>
+
+<script>
+(function () {
+  const module = document.getElementById("stage2Stage3");
+  const stage2 = document.getElementById("stage2");
+  const stage3 = document.getElementById("stage3");
+
+  const s2Category = document.getElementById("s2Category");
+  const s2Presentation = document.getElementById("s2Presentation");
+  const s2Location = document.getElementById("s2Location");
+
+  const routeTimeEl = document.getElementById("routeTime");
+  const routeEtaEl = document.getElementById("routeEta");
+  const ambulanceEtaEl = document.getElementById("ambulanceEtaStage2");
+  const routeMessage = document.getElementById("routeMessage");
+
+  const roadLayer = document.getElementById("roadLayer2");
+  const junctionLayer = document.getElementById("junctionLayer2");
+  const markerLayer = document.getElementById("markerLayer2");
+
+  const resetRouteBtn = document.getElementById("resetRoute2");
+
+  const arrivalTitle = document.getElementById("arrivalTitle");
+  const arrivalText = document.getElementById("arrivalText");
+  const impactActions = document.getElementById("impactActions");
+  const impactResult = document.getElementById("impactResult");
+  const impactResultText = document.getElementById("impactResultText");
+  const tryAnotherCall = document.getElementById("tryAnotherCall");
+  const continueStage4 = document.getElementById("continueStage4");
+
+  let currentCall = null;
+  let nodes = [];
+  let edges = [];
+  let currentNode = 0;
+  let patientNode = 0;
+  let elapsedSeconds = 0;
+  let targetSeconds = 0;
+  let routeTaken = [];
+  let selectedImpactCount = 0;
+  let stage2Result = null;
+
+  const roadTypes = {
+    major: { label: "Major road", speed: 1.5, cls: "road-major" },
+    normal: { label: "Normal road", speed: 1.0, cls: "road-normal" },
+    narrow: { label: "Narrow road", speed: 0.75, cls: "road-narrow" },
+    traffic: { label: "Traffic delay", speed: 0.5, cls: "road-traffic" }
+  };
+
+  const typePool = ["major", "normal", "normal", "normal", "narrow", "narrow", "traffic"];
+
+  function rand(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  function randInt(min, max) {
+    return Math.floor(rand(min, max + 1));
+  }
+
+  function randomItem(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function formatTime(seconds) {
+    seconds = Math.max(0, Math.round(seconds));
+    const m = Math.floor(seconds / 60);
+    const s = String(seconds % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function createSvg(tag, attrs) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    return el;
+  }
+
+  function clear(el) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  function distance(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
+  function edgeId(a, b) {
+    return [a, b].sort((x, y) => x - y).join("-");
+  }
+
+  function connectedEdges(nodeId) {
+    return edges.filter(e => e.a === nodeId || e.b === nodeId);
+  }
+
+  function neighbourFromEdge(edge, nodeId) {
+    return edge.a === nodeId ? edge.b : edge.a;
+  }
+
+  function getEdgeBetween(a, b) {
+    return edges.find(e => (e.a === a && e.b === b) || (e.a === b && e.b === a));
+  }
+
+  function shortestPath(start, end) {
+    const dist = Array(nodes.length).fill(Infinity);
+    const prev = Array(nodes.length).fill(null);
+    const visited = new Set();
+    dist[start] = 0;
+
+    while (visited.size < nodes.length) {
+      let u = -1;
+      let best = Infinity;
+
+      for (let i = 0; i < nodes.length; i++) {
+        if (!visited.has(i) && dist[i] < best) {
+          best = dist[i];
+          u = i;
+        }
+      }
+
+      if (u === -1 || u === end) break;
+      visited.add(u);
+
+      connectedEdges(u).forEach(edge => {
+        const v = neighbourFromEdge(edge, u);
+        const alt = dist[u] + edge.cost;
+        if (alt < dist[v]) {
+          dist[v] = alt;
+          prev[v] = u;
+        }
+      });
+    }
+
+    const path = [];
+    let cur = end;
+    while (cur !== null) {
+      path.unshift(cur);
+      cur = prev[cur];
+    }
+
+    return { cost: dist[end], path };
+  }
+
+  function generateNodes() {
+    nodes = [];
+
+    const cols = 5;
+    const rows = 4;
+    const startX = 90;
+    const startY = 80;
+    const gapX = 155;
+    const gapY = 105;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        nodes.push({
+          id: nodes.length,
+          x: startX + c * gapX + rand(-24, 24),
+          y: startY + r * gapY + rand(-22, 22)
+        });
+      }
+    }
+
+    nodes[0].x = 70;
+    nodes[0].y = 440;
+  }
+
+  function addEdge(a, b, typeOverride) {
+    if (a === b || getEdgeBetween(a, b)) return;
+
+    const type = typeOverride || randomItem(typePool);
+    const d = distance(nodes[a], nodes[b]);
+
+    edges.push({
+      a,
+      b,
+      type,
+      base: d,
+      cost: d / roadTypes[type].speed,
+      used: false
+    });
+  }
+
+  function generateEdges() {
+    edges = [];
+
+    const index = (r, c) => r * 5 + c;
+
+    // Grid backbone
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 5; c++) {
+        if (c < 4) addEdge(index(r, c), index(r, c + 1));
+        if (r < 3) addEdge(index(r, c), index(r + 1, c));
+      }
+    }
+
+    // Diagonal complexity
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (Math.random() < 0.55) addEdge(index(r, c), index(r + 1, c + 1));
+        if (Math.random() < 0.45) addEdge(index(r + 1, c), index(r, c + 1));
+      }
+    }
+
+    // Longer cross-links
+    for (let i = 0; i < 8; i++) {
+      const a = randInt(1, nodes.length - 1);
+      const b = randInt(1, nodes.length - 1);
+      if (distance(nodes[a], nodes[b]) < 290) addEdge(a, b);
+    }
+
+    // Start/base links
+    addEdge(0, 15, "major");
+    addEdge(0, 16, "normal");
+    addEdge(0, 10, "narrow");
+  }
+
+  function choosePatientNode() {
+    const possible = nodes
+      .filter(n => n.id !== 0)
+      .map(n => n.id)
+      .filter(id => {
+        const sp = shortestPath(0, id);
+        return Number.isFinite(sp.cost) && sp.path.length >= 4;
+      });
+
+    patientNode = randomItem(possible);
+  }
+
+  function scaleCostsToTarget() {
+    const sp = shortestPath(0, patientNode);
+    const target = targetSeconds;
+    const factor = target / sp.cost;
+
+    edges.forEach(e => {
+      e.cost = e.cost * factor;
+    });
+  }
+
+  function drawMap() {
+    clear(roadLayer);
+    clear(junctionLayer);
+    clear(markerLayer);
+
+    edges.forEach(edge => {
+      const a = nodes[edge.a];
+      const b = nodes[edge.b];
+
+      const line = createSvg("line", {
+        x1: a.x,
+        y1: a.y,
+        x2: b.x,
+        y2: b.y,
+        class: `road2 ${roadTypes[edge.type].cls}`,
+        "data-edge": edgeId(edge.a, edge.b)
+      });
+
+      line.addEventListener("click", () => {
+        const next = edge.a === currentNode ? edge.b : edge.b === currentNode ? edge.a : null;
+        if (next !== null) moveToNode(next);
+      });
+
+      roadLayer.appendChild(line);
+    });
+
+    nodes.forEach(node => {
+      const circle = createSvg("circle", {
+        cx: node.x,
+        cy: node.y,
+        r: 9,
+        class: "junction2",
+        "data-node": node.id
+      });
+
+      circle.addEventListener("click", () => moveToNode(node.id));
+      junctionLayer.appendChild(circle);
+    });
+
+    drawMarkers();
+    updateAvailableNodes();
+  }
+
+  function drawMarkers() {
+    clear(markerLayer);
+
+    const base = nodes[0];
+    const patient = nodes[patientNode];
+    const current = nodes[currentNode];
+
+    const baseText = createSvg("text", {
+      x: base.x - 40,
+      y: base.y + 38,
+      class: "marker-label"
+    });
+    baseText.textContent = "Responder base";
+
+    const patientText = createSvg("text", {
+      x: patient.x - 30,
+      y: patient.y - 24,
+      class: "marker-label"
+    });
+    patientText.textContent = "Patient";
+
+    const vehicle = createSvg("text", {
+      x: current.x,
+      y: current.y + 9,
+      "text-anchor": "middle",
+      class: "vehicle-marker"
+    });
+    vehicle.textContent = "🚑";
+
+    const patientIcon = createSvg("text", {
+      x: patient.x,
+      y: patient.y + 9,
+      "text-anchor": "middle",
+      class: "patient-marker"
+    });
+    patientIcon.textContent = "📍";
+
+    markerLayer.appendChild(baseText);
+    markerLayer.appendChild(patientText);
+    markerLayer.appendChild(patientIcon);
+    markerLayer.appendChild(vehicle);
+  }
+
+  function updateAvailableNodes() {
+    const available = connectedEdges(currentNode).map(e => neighbourFromEdge(e, currentNode));
+
+    document.querySelectorAll(".junction2").forEach(el => {
+      const id = Number(el.getAttribute("data-node"));
+      el.classList.remove("available", "current", "patient-node");
+
+      if (id === currentNode) el.classList.add("current");
+      if (id === patientNode) el.classList.add("patient-node");
+      if (available.includes(id)) el.classList.add("available");
+    });
+  }
+
+  function updateStats() {
+    routeTimeEl.textContent = formatTime(elapsedSeconds);
+    routeEtaEl.textContent = `${currentCall.responderEtaMinutes}:00`;
+    ambulanceEtaEl.textContent = `${currentCall.ambulanceEtaMinutes}:00`;
+  }
+
+  function moveToNode(nodeId) {
+    if (nodeId === currentNode) return;
+
+    const edge = getEdgeBetween(currentNode, nodeId);
+
+    if (!edge) {
+      routeMessage.textContent = "That junction is not directly connected. Choose one of the highlighted junctions.";
+      return;
+    }
+
+    const previous = currentNode;
+    currentNode = nodeId;
+
+    elapsedSeconds += edge.cost;
+    routeTaken.push({
+      from: previous,
+      to: nodeId,
+      roadType: edge.type,
+      seconds: Math.round(edge.cost)
+    });
+
+    const line = document.querySelector(`.road2[data-edge="${edgeId(previous, nodeId)}"]`);
+    if (line) line.classList.add("road-used");
+
+    updateStats();
+    drawMarkers();
+    updateAvailableNodes();
+
+    routeMessage.textContent = `You used a ${roadTypes[edge.type].label.toLowerCase()}. Choose the next junction.`;
+
+    if (currentNode === patientNode) finishRoute();
+  }
+
+  function finishRoute() {
+    const actualMinutes = Math.round(elapsedSeconds / 60);
+    const ambulanceMinutes = currentCall.ambulanceEtaMinutes;
+    const diff = ambulanceMinutes - actualMinutes;
+
+    let status;
+    if (diff >= 2) status = "before";
+    else status = "same_or_after";
+
+    stage2Result = {
+      actualResponseTimeMinutes: actualMinutes,
+      ambulanceEtaMinutes: ambulanceMinutes,
+      arrivalStatus: status,
+      timeDifferenceMinutes: diff,
+      routeTaken
+    };
+
+    setTimeout(() => showStage3(), 500);
+  }
+
+  function resetRoute() {
+    currentNode = 0;
+    elapsedSeconds = 0;
+    routeTaken = [];
+    edges.forEach(e => e.used = false);
+    document.querySelectorAll(".road2").forEach(r => r.classList.remove("road-used"));
+    updateStats();
+    drawMarkers();
+    updateAvailableNodes();
+    routeMessage.textContent = "Route restarted. Choose the next connected junction.";
+  }
+
+  function buildStage2(callData) {
+    currentCall = callData;
+    targetSeconds = Math.max(60, callData.responderEtaMinutes * 60);
+
+    module.classList.remove("hidden");
+    stage2.classList.remove("hidden");
+    stage3.classList.add("hidden");
+
+    s2Category.textContent = callData.category;
+    s2Presentation.textContent = callData.presentation;
+    s2Location.textContent = callData.location;
+
+    generateNodes();
+    generateEdges();
+    choosePatientNode();
+    scaleCostsToTarget();
+
+    currentNode = 0;
+    elapsedSeconds = 0;
+    routeTaken = [];
+
+    drawMap();
+    updateStats();
+
+    routeMessage.textContent = "Choose the next connected junction. The fastest route is not always the most obvious.";
+
+    module.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function showStage3() {
+    stage2.classList.add("hidden");
+    stage3.classList.remove("hidden");
+
+    const actual = stage2Result.actualResponseTimeMinutes;
+    const ambulance = stage2Result.ambulanceEtaMinutes;
+    const diff = stage2Result.timeDifferenceMinutes;
+
+    if (stage2Result.arrivalStatus === "before") {
+      arrivalTitle.textContent = "You arrived before the ambulance.";
+      arrivalText.textContent =
+        `You reached the patient in ${actual} minutes. The ambulance ETA was ${ambulance} minutes, creating around ${Math.max(0, diff)} minutes where trained support could begin before the crew arrived. For the patient, this means they are no longer waiting alone. A Community First Responder can assess what is happening, provide reassurance, recognise deterioration, update ambulance control and prepare the scene so the ambulance crew arrives to a clearer picture.`;
+    } else {
+      arrivalTitle.textContent = "The ambulance crew arrived first.";
+      arrivalText.textContent =
+        `You reached the patient in ${actual} minutes, with the ambulance ETA at ${ambulance} minutes. Even when the ambulance arrives first, the responder can still add value by supporting ongoing care, helping with observations, gathering information from family or bystanders, reassuring the patient, and giving practical support on scene. For the patient and crew, this means more trained help at a stressful moment.`;
+    }
+
+    selectedImpactCount = 0;
+    impactResult.classList.add("hidden");
+    buildImpactActions();
+
+    stage3.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function getImpactActionsForCategory(category) {
+    const base = [
+      {
+        title: "Reassure the patient",
+        text: "Calm, trained support can make the scene feel less frightening."
+      },
+      {
+        title: "Gather information",
+        text: "Family and bystanders often hold vital details for the crew."
+      },
+      {
+        title: "Prepare handover",
+        text: "A clear handover helps the ambulance crew act quickly."
+      },
+      {
+        title: "Support the scene",
+        text: "Extra trained hands can make care smoother and safer."
+      }
+    ];
+
+    const specific = {
+      "Cardiac arrest": [
+        { title: "Start or continue CPR", text: "Immediate CPR helps maintain circulation before advanced help arrives." },
+        { title: "Use the defibrillator", text: "Early defibrillation can be life-saving in shockable rhythms." },
+        { title: "Support bystanders", text: "Responders help keep people focused during a frightening emergency." },
+        { title: "Prepare for crew arrival", text: "A clear scene lets the ambulance crew take over rapidly." }
+      ],
+      "Chest pain": [
+        { title: "Assess symptoms", text: "Early assessment helps identify deterioration and urgency." },
+        { title: "Take observations", text: "Pulse, breathing and other observations build a clearer picture." },
+        { title: "Update ambulance control", text: "Worsening symptoms can be escalated before the crew arrives." },
+        { title: "Reassure the patient", text: "Chest pain is frightening; calm support matters." }
+      ],
+      "Respiratory distress": [
+        { title: "Assess breathing", text: "Recognising severe breathing difficulty early is crucial." },
+        { title: "Support positioning", text: "Simple positioning can help a patient breathe more comfortably." },
+        { title: "Monitor deterioration", text: "Breathing can worsen quickly and needs close observation." },
+        { title: "Escalate concerns", text: "A responder can update control if the patient deteriorates." }
+      ],
+      "Shortness of breath": [
+        { title: "Assess breathing", text: "Early assessment helps judge how serious the breathlessness is." },
+        { title: "Support positioning", text: "Sitting upright and reassurance can reduce distress." },
+        { title: "Monitor changes", text: "Responders can spot if the patient is tiring or worsening." },
+        { title: "Prepare handover", text: "A clear update helps the crew understand the timeline." }
+      ],
+      "Stroke": [
+        { title: "Recognise FAST signs", text: "Early recognition supports faster escalation and treatment." },
+        { title: "Establish time of onset", text: "Knowing when symptoms started can be critical later." },
+        { title: "Reassure family", text: "Sudden stroke symptoms are frightening for everyone present." },
+        { title: "Prepare handover", text: "Clear information helps the ambulance crew move quickly." }
+      ],
+      "Major haemorrhage": [
+        { title: "Control bleeding", text: "Immediate pressure and haemorrhage control can be critical." },
+        { title: "Monitor the patient", text: "Pale, weak or confused patients may be deteriorating." },
+        { title: "Support bystanders", text: "Responders guide people already trying to help." },
+        { title: "Prepare handover", text: "The crew needs a clear picture of blood loss and timing." }
+      ],
+      "Severe bleeding": [
+        { title: "Control bleeding", text: "Early pressure and wound care can reduce ongoing blood loss." },
+        { title: "Assess deterioration", text: "Becoming pale or weak may signal worsening condition." },
+        { title: "Reassure patient", text: "Bleeding can be frightening and chaotic." },
+        { title: "Support crew arrival", text: "A prepared scene helps care continue smoothly." }
+      ],
+      "Seizure": [
+        { title: "Keep the patient safe", text: "Protecting from injury during and after a seizure matters." },
+        { title: "Time the seizure", text: "Duration helps identify high-risk seizure activity." },
+        { title: "Monitor recovery", text: "Not recovering normally can be a serious sign." },
+        { title: "Reassure witnesses", text: "Friends and family often need calm guidance." }
+      ]
+    };
+
+    return specific[category] || base;
+  }
+
+  function buildImpactActions() {
+    clear(impactActions);
+
+    const actions = getImpactActionsForCategory(currentCall.category);
+
+    actions.forEach(action => {
+      const btn = document.createElement("button");
+      btn.className = "impact-action";
+      btn.innerHTML = `<strong>${action.title}</strong><span>${action.text}</span>`;
+
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("selected")) return;
+
+        btn.classList.add("selected");
+        selectedImpactCount++;
+
+        if (selectedImpactCount >= 3) {
+          showImpactResult();
+        }
+      });
+
+      impactActions.appendChild(btn);
+    });
+  }
+
+  function showImpactResult() {
+    impactResult.classList.remove("hidden");
+
+    if (stage2Result.arrivalStatus === "before") {
+      impactResultText.textContent =
+        "You used the minutes before the ambulance arrived to create assessment, reassurance, escalation and preparation. This is the gap our responders help fill across Cambridge.";
+    } else {
+      impactResultText.textContent =
+        "Even when the ambulance crew is already there, trained responders can strengthen the scene with observations, reassurance, information gathering and practical support.";
+    }
+
+    impactResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  resetRouteBtn.addEventListener("click", resetRoute);
+
+  tryAnotherCall.addEventListener("click", () => {
+    module.classList.add("hidden");
+    const restart = document.getElementById("restartDispatch");
+    if (restart) restart.click();
+  });
+
+  continueStage4.addEventListener("click", () => {
+    if (typeof window.startStage4 === "function") {
+      window.startStage4(currentCall, stage2Result);
+    } else {
+      alert("Stage 4 will be added next.");
+      console.log("Stage 4 data:", { callData: currentCall, stage2Result });
+    }
+  });
+
+  window.startStage2 = function (callData) {
+    buildStage2(callData);
+  };
+})();
+</script>
